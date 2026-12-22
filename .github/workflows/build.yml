@@ -48,14 +48,21 @@ jobs:
           mkdir -p composeApp/src/androidMain/python
           cp python_core/pdf_engine.py composeApp/src/androidMain/python/pdf_engine.py
 
+      - name: Patch Gradle config for Android (AGP 8.9.3 + no parallel)
+        working-directory: ${{ env.PROJ_DIR }}
+        run: |
+          sed -i 's/com.android.application") version "8.5.2"/com.android.application") version "8.9.3"/' build.gradle.kts
+          sed -i 's/org.gradle.parallel=true/org.gradle.parallel=false/' gradle.properties
+          echo "android.suppressUnsupportedCompileSdk=35" >> gradle.properties
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.9"
+          gradle-version: "8.11.1"
 
       - name: Build Debug APK
         working-directory: ${{ env.PROJ_DIR }}
-        run: gradle :composeApp:assembleDebug --no-daemon
+        run: gradle :composeApp:assembleDebug --no-daemon --no-parallel
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
